@@ -4033,3 +4033,35 @@ def test_tool_call_schema_json_schema_cache_invalidated_on_reassignment() -> Non
     new_schema = new_cls.model_json_schema()
     assert new_schema is not old_schema
     assert new_schema["description"] == "New description for cache test."
+
+
+def test_tool_infer_schema_false_respects_explicit_description() -> None:
+    """Explicit description passed to @tool(infer_schema=False) must be used."""
+
+    @tool("search", infer_schema=False, description="Search the web for a query.")
+    def search(query: str) -> str:
+        return query
+
+    assert search.description == "Search the web for a query."
+
+
+def test_tool_infer_schema_false_falls_back_to_docstring() -> None:
+    """When no explicit description is given, the docstring must be used."""
+
+    @tool("fetch", infer_schema=False)
+    def fetch(url: str) -> str:
+        """Fetch content from a URL."""
+        return url
+
+    assert fetch.description == "Fetch content from a URL."
+
+
+def test_tool_infer_schema_false_raises_without_description_or_docstring() -> None:
+    """Without a description or docstring, a clear ValueError must be raised."""
+    import pytest
+
+    with pytest.raises(ValueError, match="must have a docstring or an explicit"):
+
+        @tool("bare", infer_schema=False)
+        def bare(x: str) -> str:
+            return x

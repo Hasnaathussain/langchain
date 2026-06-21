@@ -319,16 +319,17 @@ def tool(
                 )
             # If someone doesn't want a schema applied, we must treat it as
             # a simple string->string function
-            if dec_func.__doc__ is None:
+            resolved_description = tool_description or dec_func.__doc__
+            if not resolved_description:
                 msg = (
-                    "Function must have a docstring if "
-                    "description not provided and infer_schema is False."
+                    f"Function {dec_func.__name__!r} must have a docstring or "
+                    "an explicit `description` when `infer_schema` is False."
                 )
                 raise ValueError(msg)
             return Tool(
                 name=tool_name,
                 func=func,
-                description=f"{tool_name} tool",
+                description=resolved_description,
                 return_direct=return_direct,
                 coroutine=coroutine,
                 response_format=response_format,
